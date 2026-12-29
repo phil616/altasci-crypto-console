@@ -24,7 +24,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          lfs: true
           persist-credentials: false
+
+      - name: Verify bundled fonts against Git LFS
+        shell: bash
+        run: |
+          git lfs ls-files --json --include='native/fonts/*.ttf' HEAD |
+            jq -r '.files[] | "\(.oid)  \(.name)"' |
+            sha256sum --check --strict
 
       - name: Install Linux build dependencies
         run: |

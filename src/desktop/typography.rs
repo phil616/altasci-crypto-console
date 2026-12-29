@@ -7,16 +7,27 @@ pub(super) const CODE_PX: f32 = 14.;
 const UI: &str = "AltasCI UI SC";
 const SMALL_PX: f32 = 12.;
 
+// include_bytes! also accepts Git LFS pointers. Check the TrueType signature
+// at compile time so a source archive cannot silently produce a broken GUI.
+const fn ttf(bytes: &'static [u8]) -> &'static [u8] {
+    assert!(
+        matches!(bytes, [0, 1, 0, 0, ..]),
+        "Invalid bundled font in native/fonts. Clone the repository and run 'git lfs pull'."
+    );
+    bytes
+}
+
 pub(super) fn register(system: &TextSystem) -> anyhow::Result<()> {
-    system.add_fonts(vec![
-        Cow::Borrowed(include_bytes!("../../native/fonts/AltasCIUiSC-Regular.ttf")),
-        Cow::Borrowed(include_bytes!(
+    const FONTS: [&[u8]; 3] = [
+        ttf(include_bytes!("../../native/fonts/AltasCIUiSC-Regular.ttf")),
+        ttf(include_bytes!(
             "../../native/fonts/AltasCIUiSC-SemiBold.ttf"
         )),
-        Cow::Borrowed(include_bytes!(
+        ttf(include_bytes!(
             "../../native/fonts/SarasaMonoSC-Regular.ttf"
         )),
-    ])
+    ];
+    system.add_fonts(FONTS.into_iter().map(Cow::Borrowed).collect())
 }
 
 pub(super) fn interface_family(installed: &[String]) -> &'static str {

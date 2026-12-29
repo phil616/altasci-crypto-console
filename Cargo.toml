@@ -1,6 +1,6 @@
 [package]
 name = "altasci-crypto-console"
-version = "0.2.3"
+version = "0.2.4"
 edition = "2024"
 rust-version = "1.95"
 description = "AltasCI密码学操作台"
