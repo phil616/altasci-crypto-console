@@ -1,0 +1,59 @@
+# This configuration lives inside the vault at /etc/ssl/openssl.cnf.
+# Use -config to try another file without changing the global settings.
+HOME = .
+[req]
+distinguished_name = dn
+default_bits = 3072
+utf8 = yes
+string_mask = utf8only
+x509_extensions = end_entity
+
+[dn]
+countryName = Country code
+countryName_min = 2
+countryName_max = 2
+stateOrProvinceName = State or province
+localityName = Locality
+organizationName = Organization
+organizationalUnitName = Organizational unit
+commonName = Common name
+emailAddress = Email
+
+[end_entity]
+basicConstraints = critical,CA:FALSE
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid,issuer
+
+[v3_ca]
+basicConstraints = critical,CA:TRUE
+keyUsage = critical,keyCertSign,cRLSign
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always
+
+# Indexed lab CA. Keep a separate configuration/database per issuer.
+[ca]
+default_ca = local_ca
+
+[local_ca]
+dir = /etc/ssl/ca
+database = $dir/index.txt
+new_certs_dir = $dir/newcerts
+serial = $dir/serial
+certificate = /certs/ca.pem
+private_key = /keys/ca.key
+default_md = default
+default_days = 365
+default_crl_days = 30
+policy = local_policy
+unique_subject = no
+x509_extensions = end_entity
+copy_extensions = none
+
+[local_policy]
+countryName = optional
+stateOrProvinceName = optional
+localityName = optional
+organizationName = optional
+organizationalUnitName = optional
+commonName = supplied
+emailAddress = optional

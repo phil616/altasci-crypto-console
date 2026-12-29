@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=AltasCI密码学操作台
+Name[zh_CN]=AltasCI密码学操作台
+Comment=Manage AltasCI keys and run OpenSSL in an encrypted vault
+Comment[zh_CN]=在本地加密保险库中管理 AltasCI 密钥树、证书与 OpenSSL 命令模板
+Exec=altasci
+TryExec=altasci
+Icon=io.altasci.CryptoConsole
+Terminal=false
+Categories=Development;
+Keywords=OpenSSL;CSR;PQC;Certificate;Vault;AES;age;HKDF;
+StartupWMClass=io.altasci.CryptoConsole

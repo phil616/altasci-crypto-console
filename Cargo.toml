@@ -1,0 +1,56 @@
+[package]
+name = "altasci-crypto-console"
+version = "0.2.3"
+edition = "2024"
+rust-version = "1.95"
+description = "AltasCI密码学操作台"
+license = "AGPL-3.0-only"
+publish = false
+
+[lib]
+name = "altasci"
+
+[[bin]]
+name = "altasci"
+path = "src/main.rs"
+
+[features]
+default = ["desktop"]
+desktop = ["dep:gpui-kit", "dep:async-channel"]
+
+[dependencies]
+age = { version = "0.13", default-features = false }
+base64 = "0.23"
+bech32 = "0.12"
+bip32 = { version = "0.6.1", default-features = false, features = ["hardened"] }
+bip39 = { version = "3", default-features = false, features = ["zeroize"] }
+hex = "0.4"
+hkdf = "0.13"
+hmac = { version = "0.13", features = ["zeroize"] }
+sha2 = { version = "0.11", features = ["zeroize"] }
+anyhow = "1"
+argon2 = { version = "0.6", features = ["zeroize"] }
+chacha20poly1305 = { version = "0.11", features = ["zeroize"] }
+getrandom = "0.4"
+zeroize = "1"
+unicode-width = "0.2"
+libc = "0.2"
+memmap2 = "0.9"
+nix = { version = "0.31", features = ["socket", "uio", "fs"] }
+rusqlite = { version = "0.44", features = ["bundled", "serialize", "backup"] }
+rpassword = "7"
+tempfile = "3"
+gpui-kit = { version = "=1.1.0", optional = true }
+async-channel = { version = "2", optional = true }
+
+[profile.dev]
+debug = 0
+
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
+
+[profile.release]
+strip = "debuginfo"
+opt-level = 2
