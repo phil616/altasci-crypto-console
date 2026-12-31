@@ -18,6 +18,9 @@ impl Login {
             path.to_string_lossy().into_owned(),
             false,
         );
+        path.update(cx, |input, cx| {
+            input.set_scroll_offset(point(Pixels::MIN, px(0.)), cx);
+        });
         let password = View::field(window, cx, "输入主密码", "", true);
         let confirm = View::field(window, cx, "再次输入主密码", "", true);
         focus(&password, window, cx);
@@ -144,9 +147,10 @@ impl View {
             .child(
                 Button::new("browse")
                     .icon(Icon::new(I::FolderOpen))
-                    .size_11()
+                    .label("浏览")
+                    .h_11()
                     .tooltip(if create {
-                        "选择新建位置"
+                        "选择已有保险库或新建位置"
                     } else {
                         "选择保险库文件"
                     })
@@ -239,54 +243,5 @@ impl View {
             window,
             cx,
         );
-    }
-
-    pub(super) fn pick_file(
-        &self,
-        suggested: Option<&str>,
-        field: Entity<InputState>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let home = std::env::var_os("HOME")
-            .map(PathBuf::from)
-            .unwrap_or_default();
-        let save = suggested.map(|s| cx.prompt_for_new_path(&home, Some(s)));
-        let open = suggested.is_none().then(|| {
-            cx.prompt_for_paths(PathPromptOptions {
-                files: true,
-                directories: false,
-                multiple: false,
-                prompt: None,
-            })
-        });
-        let generation = self.generation;
-        cx.spawn_in(window, async move |view, cx| {
-            let choice = if let Some(open) = open {
-                open.await
-                    .map(|result| result.map(|paths| paths.and_then(|v| v.into_iter().next())))
-            } else {
-                save.unwrap().await
-            };
-            let _ = view.update_in(cx, |this, window, cx| {
-                if this.generation != generation {
-                    return;
-                }
-                match choice {
-                    Ok(Ok(Some(p))) => set(&field, p.to_string_lossy(), window, cx),
-                    Ok(Ok(None)) => (),
-                    _ => {
-                        let err = "系统文件选择器不可用，请直接输入路径".into();
-                        if let Some(form) = &mut this.dialog {
-                            form.error = err;
-                        } else {
-                            this.login.error = err;
-                        }
-                    }
-                }
-                cx.notify();
-            });
-        })
-        .detach();
     }
 }

@@ -2,6 +2,7 @@ mod files;
 mod forms;
 mod library;
 mod login;
+mod picker;
 mod style;
 mod terminal;
 mod typography;
@@ -27,7 +28,7 @@ use forms::Dialog;
 use gpui_kit::{
     assets::IconName as I,
     component::{
-        Disableable, Icon, Sizable,
+        Disableable, Icon, Sizable, WindowExt,
         button::{Button, ButtonVariants},
         h_flex,
         input::{Input, InputEvent, InputState, Textarea, TextareaState},
@@ -147,6 +148,7 @@ impl View {
 
     fn lock(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.cancel();
+        window.close_all_dialogs(cx);
         self.generation += 1;
         self.dialog = None;
         self.workspace = None;
@@ -213,6 +215,9 @@ impl View {
             && self.workspace.is_some()
         {
             self.lock(window, cx);
+        } else if window.has_active_dialog(cx) {
+            // Let the file picker handle keys, including Escape, before the transfer form.
+            return;
         } else if self.dialog.is_some() {
             if key.key != "escape" {
                 return;

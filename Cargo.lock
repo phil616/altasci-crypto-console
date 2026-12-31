@@ -306,7 +306,7 @@ checksum = "57b212daf2e827b1ccdd778b7eb48ba433e58cb0e4f27b43cd6b7a608425a014"
 
 [[package]]
 name = "altasci-crypto-console"
-version = "0.2.4"
+version = "0.2.5"
 dependencies = [
  "age",
  "anyhow",
